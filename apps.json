@@ -1,5 +1,4 @@
 {
-  "default_fullscreen_method": "osascript",
   "app_config": {
     "teams": {
       "process_name": "MSTeams",

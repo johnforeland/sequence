@@ -57,21 +57,30 @@ def log_info(app, msg):
 
 
 def resolve_apps(apps_config, display_count):
-    """Resolve app layout into a flat list with display assignments."""
+    """Resolve app layout into a flat list with display assignments.
+
+    Apps in app_config but missing from the layout are appended to display 1.
+    """
     app_config = apps_config["app_config"]
     layouts = apps_config["layouts"]
-    default_method = apps_config.get("default_fullscreen_method", "osascript")
 
     def _build_app(key, display_idx):
-        app = dict(app_config[key], name=key, display=display_idx)
-        app.setdefault("fullscreen_method", default_method)
-        return app
+        return dict(app_config[key], name=key, display=display_idx)
 
     if display_count >= 2:
+        layout_keys = [key for group in layouts["dual_display"] for key in group]
         apps = []
         for display_idx, keys in enumerate(layouts["dual_display"], start=1):
             for key in keys:
                 apps.append(_build_app(key, display_idx))
-        return apps
+    else:
+        layout_keys = layouts["single_display"]
+        apps = [_build_app(key, 1) for key in layout_keys]
 
-    return [_build_app(key, 1) for key in layouts["single_display"]]
+    # Append any apps in app_config not referenced in the layout
+    listed = set(layout_keys)
+    for key in app_config:
+        if key not in listed:
+            apps.append(_build_app(key, 1))
+
+    return apps

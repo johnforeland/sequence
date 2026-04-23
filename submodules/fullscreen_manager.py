@@ -11,6 +11,19 @@ from submodules.pyobjc_fullscreen import (
 from submodules.utils import log_info, log_ok
 
 
+def _parse_osascript_fallback(app):
+    """Return (use_osascript_fullscreen, use_osascript_exit) from app config.
+
+    osascript_fallback can be:
+      - bool: applies to both fullscreen and exit_fullscreen
+      - dict: {"fullscreen": bool, "exit_fullscreen": bool}
+    """
+    fallback = app.get("osascript_fallback", False)
+    if isinstance(fallback, dict):
+        return fallback.get("fullscreen", False), fallback.get("exit_fullscreen", False)
+    return bool(fallback), bool(fallback)
+
+
 def _get_display_position(target_display, displays):
     """Return (pos_x, pos_y) for the target display."""
     display = displays[target_display - 1] if target_display <= len(displays) else displays[0]
@@ -40,7 +53,7 @@ def fullscreen_apps(apps, displays, config):
         app_bundle = app["app_bundle"]
         target_display = app["display"]
         multi_windows = app.get("multi_windows", False)
-        method = app.get("fullscreen_method", "osascript")
+        use_osascript_fs, _ = _parse_osascript_fallback(app)
 
         # Skip apps that aren't running (e.g. open_if_closed=false and not opened)
         if not is_process_running(proc_name):
@@ -57,13 +70,13 @@ def fullscreen_apps(apps, displays, config):
         move_cursor(pos_x, pos_y)
 
         # Position and fullscreen window 1
-        if method == "pyobjc":
-            pyobjc_fullscreen(proc_name, pos_x, pos_y)
-        else:
+        if use_osascript_fs:
             run_applescript(
                 "launch_and_fullscreen.applescript",
                 app_bundle, proc_name, pos_x, pos_y, activate_delay, move_delay,
             )
+        else:
+            pyobjc_fullscreen(proc_name, pos_x, pos_y)
         log_ok(app_bundle, f"Fullscreen on display {target_display}. ✓")
 
         # Extra passes for multi-window apps (e.g. VS Code)
@@ -74,14 +87,14 @@ def fullscreen_apps(apps, displays, config):
                 passes += 1
                 log_info(app_bundle, f"Checking for additional windows (pass {passes})...")
                 time.sleep(extra_wait)
-                if method == "pyobjc":
-                    result = pyobjc_ensure(proc_name, pos_x, pos_y)
-                else:
+                if use_osascript_fs:
                     result = run_applescript(
                         "ensure_fullscreen.applescript",
                         app_bundle, proc_name, pos_x, pos_y,
                         activate_delay, position_delay, fullscreen_delay,
                     )
+                else:
+                    result = pyobjc_ensure(proc_name, pos_x, pos_y)
             log_ok(app_bundle, "All windows fullscreened. ✓")
 
 
@@ -104,20 +117,20 @@ def exit_fullscreen_all(apps, config):
         proc_name = app["process_name"]
         app_bundle = app["app_bundle"]
         multi_windows = app.get("multi_windows", False)
-        method = app.get("fullscreen_method", "osascript")
+        _, use_osascript_exit = _parse_osascript_fallback(app)
 
         if not is_process_running(proc_name):
             log_info(app_bundle, "Not running — skipping.")
             continue
 
         log_info(app_bundle, "Exiting fullscreen...")
-        if method == "pyobjc":
-            result = pyobjc_exit(proc_name)
-        else:
+        if use_osascript_exit:
             result = run_applescript(
                 "exit_fullscreen.applescript",
                 app_bundle, proc_name, activate_delay, unfullscreen_delay,
             )
+        else:
+            result = pyobjc_exit(proc_name)
         any_exited = result == "exited"
 
         if multi_windows:
@@ -125,13 +138,13 @@ def exit_fullscreen_all(apps, config):
             while result == "exited" and passes < max_passes:
                 log_info(app_bundle, f"Multi-window app — waiting {extra_wait}s for Space transition (pass {passes})...")
                 time.sleep(extra_wait)
-                if method == "pyobjc":
-                    result = pyobjc_exit(proc_name)
-                else:
+                if use_osascript_exit:
                     result = run_applescript(
                         "exit_fullscreen.applescript",
                         app_bundle, proc_name, activate_delay, unfullscreen_delay,
                     )
+                else:
+                    result = pyobjc_exit(proc_name)
                 if result == "exited":
                     any_exited = True
                 passes += 1
