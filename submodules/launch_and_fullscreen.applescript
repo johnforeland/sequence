@@ -1,12 +1,12 @@
 -- Activates the app, positions window 1, then fullscreens window 1.
 -- For multi-window apps, the caller is expected to invoke
 -- ensure_fullscreen.applescript in a loop to handle remaining windows.
--- Usage: osascript launch_and_fullscreen.applescript <app_bundle> <process_name> <cursor_x> <cursor_y> <activate_delay> <move_delay>
+-- Usage: osascript launch_and_fullscreen.applescript <app_bundle> <process_name> <pos_x> <pos_y> <activate_delay> <move_delay>
 on run argv
     set appBundle to item 1 of argv
     set procName to item 2 of argv
-    set cursorX to (item 3 of argv) as integer
-    set cursorY to (item 4 of argv) as integer
+    set posX to (item 3 of argv) as integer
+    set posY to (item 4 of argv) as integer
     set activateDelay to (item 5 of argv) as real
     set moveDelay to (item 6 of argv) as real
 
@@ -15,7 +15,7 @@ on run argv
     tell application "System Events"
         tell process procName
             try
-                set position of window 1 to {cursorX, cursorY}
+                set position of window 1 to {posX, posY}
             end try
         end tell
     end tell

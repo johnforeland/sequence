@@ -4,12 +4,12 @@ import time
 
 from submodules.display import detect_displays, print_display_layout
 from submodules.fullscreen_manager import exit_fullscreen_all, fullscreen_apps
-from submodules.utils import load_json, resolve_apps
+from submodules.utils import load_config, load_json, resolve_apps
 
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
 def main():
-    config = load_json("move_apps_config.json")
+    config = load_config("move_apps")
     apps_config = load_json("apps.json")
 
     # Detect displays

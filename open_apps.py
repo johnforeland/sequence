@@ -6,7 +6,7 @@ import time
 from submodules.app_launcher import launch_all
 from submodules.display import detect_displays, print_display_layout
 from submodules.fullscreen_manager import fullscreen_apps
-from submodules.utils import load_json, resolve_apps
+from submodules.utils import load_config, load_json, resolve_apps
 
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--skipInitWait", action="store_true", help="Skip the initial startup delay")
     args = parser.parse_args()
 
-    config = load_json("open_apps_config.json")
+    config = load_config("open_apps")
     apps_config = load_json("apps.json")
 
     # Startup delay

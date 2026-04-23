@@ -1,11 +1,11 @@
 -- Activates the app and fullscreens any non-fullscreen standard windows at the given position.
 -- Returns "fullscreened" if any windows were fullscreened, "done" otherwise.
--- Usage: osascript ensure_fullscreen.applescript <app_bundle> <process_name> <cursor_x> <cursor_y> <activate_delay> <position_delay> <fullscreen_delay>
+-- Usage: osascript ensure_fullscreen.applescript <app_bundle> <process_name> <pos_x> <pos_y> <activate_delay> <position_delay> <fullscreen_delay>
 on run argv
     set appBundle to item 1 of argv
     set procName to item 2 of argv
-    set cursorX to (item 3 of argv) as integer
-    set cursorY to (item 4 of argv) as integer
+    set posX to (item 3 of argv) as integer
+    set posY to (item 4 of argv) as integer
     set activateDelay to (item 5 of argv) as real
     set positionDelay to (item 6 of argv) as real
     set fullscreenDelay to (item 7 of argv) as real
@@ -18,7 +18,7 @@ on run argv
             repeat with w in windows
                 try
                     if value of attribute "AXFullScreen" of w is not true then
-                        set position of w to {cursorX, cursorY}
+                        set position of w to {posX, posY}
                         delay positionDelay
                         set value of attribute "AXFullScreen" of w to true
                         set didFullscreen to true
