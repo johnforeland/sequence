@@ -1,0 +1,21 @@
+{
+  "startup_delay": 0,
+  "window": {
+    "wait_for_process_timeout": 5,
+    "wait_for_window_timeout": 10,
+    "delay_after_activate": 0.5,
+    "delay_after_position": 0.5,
+    "delay_after_move": 0.5
+  },
+  "fullscreen": {
+    "delay_after_fullscreen": 1.0,
+    "delay_after_unfullscreen": 0.7,
+    "delay_after_exit": 2
+  },
+  "multi_window": {
+    "extra_wait": 0.5,
+    "max_passes": 5
+  }
+}
+
+

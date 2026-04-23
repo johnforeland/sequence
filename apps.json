@@ -1,0 +1,19 @@
+{
+  "app_config": {
+    "teams": { "process_name": "MSTeams", "app_bundle": "Microsoft Teams", "multi_windows": false, "open_if_closed": true },
+    "slack": { "process_name": "Slack", "app_bundle": "Slack", "multi_windows": false, "open_if_closed": true },
+    "citrix": { "process_name": "Citrix Viewer", "app_bundle": "Citrix Viewer", "multi_windows": false, "open_if_closed": false },
+    "mail": { "process_name": "Mail", "app_bundle": "Mail", "multi_windows": false, "open_if_closed": true },
+    "outlook": { "process_name": "Microsoft Outlook", "app_bundle": "Microsoft Outlook", "multi_windows": false, "open_if_closed": true },
+    "zen": { "process_name": "zen", "app_bundle": "Zen", "multi_windows": false, "open_if_closed": true },
+    "code": { "process_name": "Code", "app_bundle": "Visual Studio Code", "multi_windows": true, "open_if_closed": true },
+    "code_insiders": { "process_name": "Code - Insiders", "app_bundle": "Visual Studio Code - Insiders", "multi_windows": false, "open_if_closed": false }
+  },
+  "layouts": {
+    "single_display": ["teams", "slack", "citrix", "zen", "code", "code_insiders", "mail", "outlook"],
+    "dual_display": [
+      ["teams", "slack", "citrix", "mail", "outlook"],
+      ["zen", "code", "code_insiders"]
+    ]
+  }
+}
